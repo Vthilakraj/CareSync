@@ -53,6 +53,12 @@ async function run() {
       assert.equal((await check.json()).demo, true, "Use an isolated demo instance");
     }
     await p.goto(base);
+    if (
+      new URL(base).hostname === "rawcdn.githack.com" &&
+      (await p.getByText("Open the page", { exact: true }).isVisible())
+    ) {
+      await p.getByText("Open the page", { exact: true }).click();
+    }
     await see("#plot svg");
     assert.equal(await at("#profile b").innerText(), "Dr. Nivas Puli");
     await capture("dashboard");
