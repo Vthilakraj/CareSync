@@ -1,0 +1,17 @@
+target/
+*.log
+*.iml
+.idea/
+.vscode/
+.env
+.env.*
+!.env.example
+data/
+*.csv
+*.zip
+*.db
+*.pem
+__pycache__/
+.venv/
+node_modules/
+.DS_Store

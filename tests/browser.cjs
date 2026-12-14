@@ -1,0 +1,174 @@
+// Run on a disposable DEMO=true instance. Creates one fictional patient per run.
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+const path = require("node:path");
+const fs = require("node:fs");
+const base = process.env.CARESYNC_URL || "http://localhost:8080";
+const captures = process.env.CAPTURES;
+const code = "WEB" + Date.now().toString().slice(-9);
+const day = (n = 0) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+async function run() {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+  const p = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  p.setDefaultTimeout(6500);
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("response", (r) => {
+    if (r.status() >= 400) errors.push(r.status() + " " + r.url());
+  });
+  const at = (s) => p.locator(s).first();
+  const click = (s) => at(s).click();
+  const act = (a) => click('[data-do="' + a + '"]');
+  const fill = (k, v) => at('[name="' + k + '"]').fill(v);
+  const select = (k, v) => at('[name="' + k + '"]').selectOption(v);
+  const see = (s) => at(s).waitFor({ state: "visible" });
+  const submit = () => click('#modal [type="submit"]');
+  async function capture(name) {
+    if (!captures) return;
+    fs.mkdirSync(captures, { recursive: true });
+    await p.mouse.move(1, 1);
+    await p.evaluate(() => document.fonts.ready);
+    await p.waitForTimeout(300);
+    await p.screenshot({ path: path.join(captures, name + ".png") });
+  }
+  try {
+    const check = await p.request.get(base + "/api/csrf");
+    assert.equal((await check.json()).demo, true, "Use an isolated demo instance");
+    await p.goto(base);
+    await see("#plot svg");
+    await capture("dashboard");
+    for (const w of [320, 375, 390, 768, 1024, 1280, 1440]) {
+      await p.setViewportSize({ width: w, height: w === 390 ? 844 : 1000 });
+      assert(
+        await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+        "Page overflow at " + w,
+      );
+      if (w === 390) await capture("mobile");
+    }
+    await at("#period").selectOption("14");
+    await p.waitForFunction(() => document.querySelectorAll("#plot circle").length === 42);
+    await act("series");
+    assert.equal(await p.locator("#plot circle").count(), 28);
+    await act("alerts");
+    await see("#modal .matches");
+    await act("close");
+    await click('[data-nav="patients"]');
+    await see(".patients tbody");
+    await click('[data-do="page"][data-id="1"]');
+    await see('.pager [data-id="-1"]:enabled');
+    await act("register");
+    await fill("code", code);
+    await fill("name", "Robin Example");
+    await select("age", "[60-70)");
+    await select("gender", "Female");
+    await submit();
+    await see("h1:text-is('Robin Example')");
+    await act("edit");
+    await fill("name", "Robin Demo");
+    await submit();
+    await see("h1:text-is('Robin Demo')");
+    await act("new");
+    await see('[name="days"]');
+    await act("example");
+    await select("urgent", "Yes");
+    assert(await at('#modal [type="submit"]').isDisabled());
+    await select("urgent", "No");
+    await fill("discharge", day(-35));
+    await submit();
+    await see(".score");
+    assert.match(await at(".score").innerText(), /18\.9%/);
+    const id = p.url().split("/").at(-1);
+    if (captures) await p.waitForSelector("#toast:not(.show)", { state: "attached" });
+    await capture("assessment");
+    await act("schedule");
+    await fill("dueAt", day(5));
+    await submit();
+    await see(".task-info span");
+    await act("approve");
+    await see('[data-do="complete"]');
+    await act("complete");
+    await see(".task .COMPLETED");
+    await act("review");
+    await select("disposition", "FURTHER_ASSESSMENT");
+    await fill("notes", "Fictional review <test>");
+    await submit();
+    await see(".record");
+    assert.match(await at(".record p").innerText(), /<test>/);
+    await act("outcome");
+    await select("earlyReadmission", "No");
+    await fill("observedAt", day());
+    await submit();
+    await see("p:has-text('No early return recorded')");
+    await click('[data-nav="reports"]');
+    await see("#dates");
+    await fill("from", day(-45));
+    await click("#dates button");
+    await see('a[download],a[href*="from=' + day(-45) + '"]');
+    const [download] = await Promise.all([p.waitForEvent("download"), click("a[href*='risk.csv']")]);
+    const csv = fs.readFileSync(await download.path(), "utf-8");
+    assert(csv.includes(id + ",") && csv.includes("FURTHER_ASSESSMENT") && !csv.includes("Robin Demo"));
+    await click('[data-nav="follow"]');
+    await see("table.tasks");
+    await click('[data-nav="audit"]');
+    await see("td:has-text('Risk export')");
+    await at("#global-search").fill(code);
+    await click("#suggestions button");
+    await see("h1:text-is('Robin Demo')");
+    await act("profile");
+    await click('[data-do="switch"][data-id="STAFF"]');
+    await see("#plot");
+    await p.goto(base + "/#assessment/" + id);
+    await see(".score");
+    assert.equal(await p.locator('[data-do="review"],[data-do="approve"]').count(), 0);
+    await act("profile");
+    await act("logout");
+    await see("#login");
+    await click('[data-do="switch"][data-id="ADMIN"]');
+    await see("#plot");
+    assert.equal(await p.locator('[data-do="new"]').count(), 0);
+    assert.deepEqual(errors, []);
+    if (process.env.CHECK_CONSOLE) {
+      const win = process.platform === "win32";
+      const cli = require("node:child_process").spawnSync(
+        win ? "mvnw.cmd" : "./mvnw",
+        ["-q", "-pl", "console", "compile", "exec:java"],
+        {
+          cwd: path.resolve(__dirname, ".."),
+          shell: win,
+          encoding: "utf8",
+          input: ["1", "DOCTOR", "3", code, "6", id, "9", "12", "0", ""].join("\n"),
+          timeout: 180000,
+        },
+      );
+      assert.equal(cli.status, 0, cli.stderr);
+      assert.ok(
+        cli.stdout.includes(
+          "Assessment " + id + " | " + code + " | 18.9% | LOW | Predicted <30 days NO",
+        ),
+        cli.stdout,
+      );
+      assert.match(cli.stdout, /Clinical decision · FURTHER_ASSESSMENT/);
+      assert.match(cli.stdout, /Review discharge education \| COMPLETED/);
+      assert.match(cli.stdout, /Early return observed · false/);
+      assert.match(cli.stdout, /Signed out/);
+      console.log("Java console matched the browser assessment, plan, review and outcome.");
+    }
+    console.log(
+      "Browser passed. Patient " +
+        code +
+        ", assessment " +
+        id +
+        ", 18.9%, follow-up, review, outcome, CSV, roles and responsive layout.",
+    );
+  } catch (e) {
+    console.error("URL", p.url(), errors, (await p.locator("body").innerText()).slice(-1400));
+    if (captures) await capture("failure");
+    throw e;
+  } finally {
+    await browser.close();
+  }
+}
+run().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

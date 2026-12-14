@@ -1,0 +1,8 @@
+* text=auto
+mvnw text eol=lf
+mvnw.cmd text eol=crlf
+*.java text eol=lf
+*.sql text eol=lf
+*.png binary
+*.jpg binary
+*.woff2 binary
