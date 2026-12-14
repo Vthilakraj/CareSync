@@ -70,4 +70,4 @@ Clore, Cios, DeShazo and Strack. [Diabetes 130-US Hospitals for Years 1999–200
 
 Demo mode is opt-in and automatically opens a fictional doctor session. Anyone with access to the demo can change roles. Keep the instance private and separate from password-based installations. Store secrets in environment variables. For any nonlocal installation use a trusted HTTPS endpoint, secure cookies, database TLS and restricted network access. There is no clinical validation, regulatory certification or integration with a real hospital system.
 
-The local interface uses [Inter](docs/Inter-LICENSE.txt), [Lucide](docs/Lucide-LICENSE.txt) icons and an illustrative [Unsplash portrait](https://images.unsplash.com/photo-1559839734-2b71ea197ec2) under the [Unsplash License](https://unsplash.com/license). The demo names and roles are fictional.
+The local interface uses [Inter](docs/Inter-LICENSE.txt) and [Lucide](docs/Lucide-LICENSE.txt) icons. Dr. Nivas Puli is the doctor display name for the simulation. All patient records are fictional.

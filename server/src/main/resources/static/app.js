@@ -86,7 +86,7 @@ async function start(demoRole) {
  <div class="search-box"><label class="search">${icon("search", 19)}<input id="global-search" aria-label="Search all patients" placeholder="Search patients by name or ID..." autocomplete="off" maxlength="80"><kbd>Ctrl K</kbd></label><div id="suggestions" class="popover matches" hidden></div></div>
  <div class="spacer"></div><button class="iconbtn" id="bell" aria-label="Pending review notifications" data-do="alerts">${icon("bell", 22)}</button><div class="vr"></div>
  <div class="account"><button id="profile" data-do="profile" aria-label="Account menu" aria-expanded="false">
- ${user.user_role === "DOCTOR" ? '<img src="/doctor.jpg" alt="">' : `<span class="avatar tone2">${initials(user.display_name)}</span>`}
+ <span class="avatar tone1">${esc(initials(user.display_name))}</span>
  <span><b>${esc(user.display_name)}</b><small>${roleName(user.user_role)}</small></span>${icon("chevron-down", 16)}</button>
  <div class="popover account-menu" hidden><b>${esc(user.display_name)}</b><small>${roleName(user.user_role)}</small>
  ${user.demo ? `<h4>Switch demo role</h4>${demoButtons(user.user_role)}` : ""}

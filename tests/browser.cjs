@@ -3,12 +3,28 @@ const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const fs = require("node:fs");
-const base = process.env.CARESYNC_URL || "http://localhost:8080";
+const portable = Boolean(process.env.PORTABLE_DEMO);
+let base = process.env.CARESYNC_URL || "http://localhost:8080";
 const captures = process.env.CAPTURES;
 const code = "WEB" + Date.now().toString().slice(-9);
 const day = (n = 0) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
 async function run() {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+  let server;
+  if (portable && !process.env.CARESYNC_URL) {
+    const doc = fs.readFileSync(path.resolve(__dirname, "../docs/index.html"));
+    server = require("node:http").createServer((req, res) => {
+      if (req.url !== "/") {
+        res.writeHead(404);
+        res.end();
+        return;
+      }
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(doc);
+    });
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    base = "http://127.0.0.1:" + server.address().port + "/";
+  }
   const p = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   p.setDefaultTimeout(6500);
   const errors = [];
@@ -32,10 +48,13 @@ async function run() {
     await p.screenshot({ path: path.join(captures, name + ".png") });
   }
   try {
-    const check = await p.request.get(base + "/api/csrf");
-    assert.equal((await check.json()).demo, true, "Use an isolated demo instance");
+    if (!portable) {
+      const check = await p.request.get(base + "/api/csrf");
+      assert.equal((await check.json()).demo, true, "Use an isolated demo instance");
+    }
     await p.goto(base);
     await see("#plot svg");
+    assert.equal(await at("#profile b").innerText(), "Dr. Nivas Puli");
     await capture("dashboard");
     for (const w of [320, 375, 390, 768, 1024, 1280, 1440]) {
       await p.setViewportSize({ width: w, height: w === 390 ? 844 : 1000 });
@@ -103,8 +122,12 @@ async function run() {
     await see("#dates");
     await fill("from", day(-45));
     await click("#dates button");
-    await see('a[download],a[href*="from=' + day(-45) + '"]');
-    const [download] = await Promise.all([p.waitForEvent("download"), click("a[href*='risk.csv']")]);
+    if (portable) await see('[data-do="download"][data-id*="from=' + day(-45) + '"]');
+    else await see('a[download],a[href*="from=' + day(-45) + '"]');
+    const [download] = await Promise.all([
+      p.waitForEvent("download"),
+      portable ? act("download") : click("a[href*='risk.csv']"),
+    ]);
     const csv = fs.readFileSync(await download.path(), "utf-8");
     assert(csv.includes(id + ",") && csv.includes("FURTHER_ASSESSMENT") && !csv.includes("Robin Demo"));
     await click('[data-nav="follow"]');
@@ -117,7 +140,7 @@ async function run() {
     await act("profile");
     await click('[data-do="switch"][data-id="STAFF"]');
     await see("#plot");
-    await p.goto(base + "/#assessment/" + id);
+    await p.goto(base + "#assessment/" + id);
     await see(".score");
     assert.equal(await p.locator('[data-do="review"],[data-do="approve"]').count(), 0);
     await act("profile");
@@ -127,7 +150,7 @@ async function run() {
     await see("#plot");
     assert.equal(await p.locator('[data-do="new"]').count(), 0);
     assert.deepEqual(errors, []);
-    if (process.env.CHECK_CONSOLE) {
+    if (!portable && process.env.CHECK_CONSOLE) {
       const win = process.platform === "win32";
       const cli = require("node:child_process").spawnSync(
         win ? "mvnw.cmd" : "./mvnw",
@@ -166,6 +189,7 @@ async function run() {
     throw e;
   } finally {
     await browser.close();
+    server?.close();
   }
 }
 run().catch((e) => {

@@ -38,12 +38,13 @@ public class Bootstrap {
     if (demo && db.count("SELECT COUNT(*) FROM users WHERE username NOT LIKE 'demo-%'") > 0)
       throw new IllegalStateException("Use a separate empty database for demo mode.");
     String[] roles = {"DOCTOR", "STAFF", "ADMIN"};
-    String[] names = {"Dr. Maya Chen", "Alex Rivera", "Sam Taylor"};
+    String[] names = {"Dr. Nivas Puli", "Alex Rivera", "Sam Taylor"};
     for (int i = 0; i < roles.length; i++) {
       String role = roles[i], username = (demo ? "demo-" : "") + role.toLowerCase(Locale.ROOT);
       String password = demo ? UUID.randomUUID().toString() : env.getProperty(role + "_PASSWORD");
       if (db.count("SELECT COUNT(*) FROM users WHERE username=?", username) > 0) {
-        if (demo) db.sql().update("UPDATE users SET enabled=TRUE WHERE username=?", username);
+        if (demo)
+          db.sql().update("UPDATE users SET enabled=TRUE, display_name=? WHERE username=?", names[i], username);
         continue;
       }
       if (password == null || password.isBlank()) continue;

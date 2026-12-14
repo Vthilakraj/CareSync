@@ -326,7 +326,6 @@ kbd {
   align-items: center;
   gap: 11px;
 }
-#profile img,
 #profile > .avatar {
   border-radius: 50%;
   width: 39px;
@@ -1565,7 +1564,6 @@ body:has(dialog[open]) {
   #profile svg {
     display: none;
   }
-  #profile img,
   #profile .avatar {
     width: 34px;
     height: 34px;
