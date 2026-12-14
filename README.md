@@ -1,10 +1,10 @@
 # CareSync
 
-## [Open the live CareSync demo](https://htmlpreview.github.io/?https://github.com/Vthilakraj/CareSync/blob/76fc0ee29206454acf71c7219b7429e8349d1f84/docs/index.html)
+## [Open the live CareSync demo](https://htmlpreview.github.io/?https://github.com/Vthilakraj/CareSync/blob/e94dc8be2338280fd3b231349bd770cbf5252060/docs/index.html)
 
-**No sign-in or installation required.** The dashboard opens as **Dr. Nivas Puli**. Select **New assessment**, choose a fictional patient and click **Fill sample values** to get started.
+**No sign-in or installation required.** The dashboard opens as **Dr. Nivas Puli**. [Open a sample patient guide](https://htmlpreview.github.io/?https://github.com/Vthilakraj/CareSync/blob/e94dc8be2338280fd3b231349bd770cbf5252060/docs/index.html#assessment/1043) and select **Ask CareSync**. Try “What can I eat?” or “What does my risk score mean?”
 
-[Alternate demo link](https://rawcdn.githack.com/Vthilakraj/CareSync/76fc0ee29206454acf71c7219b7429e8349d1f84/docs/index.html) · [Download the standalone HTML file](https://github.com/Vthilakraj/CareSync/blob/main/docs/index.html)
+[Alternate demo link](https://rawcdn.githack.com/Vthilakraj/CareSync/e94dc8be2338280fd3b231349bd770cbf5252060/docs/index.html) · [Download the standalone HTML file](https://github.com/Vthilakraj/CareSync/blob/main/docs/index.html)
 
 The alternate host may ask you to select **Open the page**. For offline use, open the HTML file on GitHub, select **Download raw file**, then open the downloaded file in a browser.
 
@@ -21,6 +21,18 @@ CareSync estimates whether an inpatient encounter involving diabetes will have a
 ![CareSync dashboard with seven days of synthetic assessments](docs/screenshots/dashboard.png)
 
 [Windows & MySQL setup](docs/SETUP.md) · [Architecture and database](docs/ARCHITECTURE.md) · [Model card](docs/MODEL_CARD.md) · [API collection](docs/CareSync.postman_collection.json) · [Testing guide](docs/TESTING.md)
+
+## Patient guidance
+
+Open a recent assessment or select **New assessment**, choose a fictional patient and click **Fill sample values**. The **Patient guide** highlights three next steps based on the encounter and the latest clinical review.
+
+- **Ask CareSync** accepts a short English question or a topic selection. Topics include glucose checks, HbA1c, meals, activity, medicines, follow-up, foot care, sick days, warning signs, next steps and the risk score.
+- **Take-home guide** brings all eleven topics together. Choose **Print / Save PDF** to keep a copy of the fictional example.
+- The Java console shows the same educational steps when you open an assessment.
+
+Questions stay in the browser. The assistant matches them to prewritten guidance and can miss or misunderstand a question. It cannot assess urgent symptoms, choose a dose or give a diagnosis. See [how the guide works and the educational references](docs/ARCHITECTURE.md#patient-guide-and-questions).
+
+[Desktop assistant](docs/screenshots/assistant.png) · [Mobile assistant](docs/screenshots/assistant-mobile.png)
 
 ## Try it with Java 21
 
@@ -69,6 +81,7 @@ Open [localhost on port 8080](http://localhost:8080). Wait for the server to rep
 | Console | Java HttpClient with a session cookie jar and CSRF renewal |
 | Data | MySQL 8.4, two migrations, synthetic seed generator and a temporary H2 option |
 | ML | Offline patient-grouped logistic regression, export, Java inference and parity fixtures |
+| Patient education | Encounter-based guidance, local question matching across 11 topics and a printable handout |
 | Workflow | Separate assessment, task status, owner, due date, review history, outcomes and audit log |
 | Verification | JUnit, MockMvc, interactive console checks, Playwright and a Postman collection |
 
