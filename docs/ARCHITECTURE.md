@@ -8,6 +8,8 @@ flowchart LR
   Console[Java HttpClient] -->|Session + CSRF| API
   API[Spring Security and REST] --> W[Transactional workflow]
   API --> R[Queries and reports]
+  API --> G[Patient education rules]
+  Web --> Q[Local question matching]
   W --> P[Java logistic predictor]
   W --> T[Recommendation service]
   W --> J[JDBC repositories]
@@ -135,6 +137,14 @@ All paths start with `/api`. GET `/csrf` sets a session cookie and provides the 
 | GET | `/counts`, `/priorities`, `/audit` | Open work, top five pending scores and protected activity log |
 
 Dates use UTC. Aggregate risk counts are per assessment. The dashboard shows registered patients through the end date. The open task and pending review cards refer to assessments created in the selected period. The sidebar and notification queue cover all open work. CSV rows exclude names, patient codes, credentials and free-text notes.
+
+## Patient guide and questions
+
+Assessment creation, encounter scoring and individual prediction details return a `guide` array. Each item has an ID, title, question and instruction. The Java service and standalone browser demo select the first matching instruction in [patient-guide.json](../server/src/main/resources/patient-guide.json) for each topic. The last entry is the fallback. Rules use the selected encounter, its risk band and the most recent review. They never interpret review notes or change a saved score, task or decision. In the browser, an open follow-up task can add a due date. A team deadline does not confirm a patient appointment.
+
+[Ask CareSync](../server/src/main/resources/static/questions.js) compares English questions with short topic examples using TF-IDF and cosine similarity in the browser. Safety rules take priority. Low-similarity questions get a prompt to select a topic. The assistant retrieves prewritten education and cannot reliably recognize symptoms, interpret current values, prescribe or diagnose. Questions stay in the browser. The application never sends them to a language model or writes them to the database. Selecting a reference opens an external public health page.
+
+Educational references include [NIDDK guidance on managing diabetes](https://www.niddk.nih.gov/health-information/diabetes/overview/managing-diabetes) and CDC information on [meals](https://www.cdc.gov/diabetes/healthy-eating/index.html), [foot care](https://www.cdc.gov/diabetes/diabetes-complications/diabetes-and-your-feet.html) and [sick days](https://www.cdc.gov/diabetes/living-with/managing-sick-days.html). The demonstration has no clinical validation.
 
 ## State changes
 

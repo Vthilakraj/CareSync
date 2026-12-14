@@ -149,6 +149,8 @@ class ApiTest {
     assertEquals("NO", p.get("label").asText());
     assertTrue(p.get("disposition").isNull());
     assertEquals(3, p.get("tasks").size());
+    assertEquals(11, p.path("guide").size());
+    assertTrue(p.path("guide").get(1).path("instruction").asText().contains("Insulin"));
     assertEquals(
         id,
         result(post("/api/encounters/" + enc + "/predictions").with(csrf())).path("id").asLong());
@@ -189,6 +191,9 @@ class ApiTest {
         .andExpect(status().isOk());
     var saved = result(get("/api/predictions/" + id));
     assertEquals("FURTHER_ASSESSMENT", saved.get("disposition").asText());
+    assertTrue(
+        saved.path("guide").get(0).path("instruction").asText().contains("still needs assessment"));
+    assertEquals(p.get("probability"), saved.get("probability"));
     assertEquals("COMPLETED", saved.get("tasks").get(0).get("status").asText());
     assertFalse(saved.get("early_readmission").asBoolean());
     assertEquals(1, result(get("/api/patients/" + patient)).get("history").size());

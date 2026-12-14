@@ -16,6 +16,7 @@ On macOS or Linux run `./mvnw clean verify`. Expect 13 passing JUnit tests in th
 | Score boundaries | Stable sigmoid, inclusive labels, independent risk bands |
 | Input handling | Invalid, missing, fractional or urgent submissions store no encounter |
 | Workflow | One prediction per encounter, rule-specific tasks, independent decision and outcome |
+| Patient guide | Eleven topics appear. A clinician review changes the next step while the probability stays fixed |
 | Integrity | An invalid audit actor rolls the related patient insert back |
 | Access | Password session, disabled demo login, logout, CSRF protection and denied role actions |
 | Reports | Patient names and free-text notes are absent from the CSV |
@@ -45,6 +46,8 @@ node tests/browser.cjs
 On Linux the last two commands can be combined as `CARESYNC_URL=http://localhost:8080 CHECK_CONSOLE=1 node tests/browser.cjs`. To use your existing Chromium installation set `CHROMIUM_PATH` to the browser executable. Optional `CAPTURES` sets a directory for screenshots. This test uses a new fictional patient code on each run.
 
 The browser checks the dashboard at 320, 375, 390, 768, 1024, 1280 and 1440 pixels. It changes the chart range, filters a series, paginates patients, registers and edits a record, checks urgent input handling, scores an encounter, schedules and completes a task, submits a review, records a follow-up outcome, downloads CSV, views audit history, switches roles and logs out. With `CHECK_CONSOLE=1`, the Java console must find the same code, probability, label, completed task, decision and outcome.
+
+The browser test also asks about meals, the displayed risk score, a dose change and urgent symptoms. It checks text escaping, the assistant at phone width, all eleven printable sections and the refreshed instruction after a review. With `CAPTURES` set, the test saves an A4 PDF and screenshots. The console check looks for the same updated next step.
 
 ## API
 
@@ -88,7 +91,7 @@ npm --prefix demo test
 npm --prefix demo run build
 ```
 
-The build writes [docs/index.html](index.html). To recheck the generated page after installing Playwright as above, run the following in PowerShell.
+The five Node tests cover prediction parity, the initial queue, a complete assessment, patient-specific guidance and local question matching. The build writes [docs/index.html](index.html). To recheck the generated page after installing Playwright as above, run the following in PowerShell.
 
 ```powershell
 Remove-Item Env:CARESYNC_URL -ErrorAction SilentlyContinue

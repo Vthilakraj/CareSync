@@ -128,6 +128,11 @@ public class Console {
         p.path("model_version").asText(),
         p.path("mode").asText());
     out("Clinical decision · " + p.path("disposition").asText("PENDING"));
+    out("Patient guide · Discuss these educational suggestions with the clinician.");
+    for (var tip : p.path("guide")) {
+      out("  " + tip.path("title").asText() + " — " + tip.path("instruction").asText());
+    }
+    out("Clinical action plan");
     for (var t : p.path("tasks")) task(t);
     if (p.hasNonNull("observed_at"))
       out(

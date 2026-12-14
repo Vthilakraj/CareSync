@@ -1,3 +1,4 @@
+import { openAssistant, openGuide, answer } from "./guide.js";
 import {
   $,
   state,
@@ -169,6 +170,14 @@ async function action(el) {
       return;
     case "retry":
       return refresh();
+    case "ask":
+      return openAssistant();
+    case "handout":
+      return openGuide();
+    case "print-guide":
+      return window.print();
+    case "ask-topic":
+      return answer("", id);
     case "help":
       return help();
     case "close":
@@ -257,6 +266,7 @@ document.addEventListener("submit", async (e) => {
   if (btn) btn.disabled = true;
   if (err) err.textContent = "";
   try {
+    if (f.id === "ask-care") return answer(data.question);
     if (f.id === "login") {
       await post("auth/login", new URLSearchParams(data));
       delete sessionStorage.signedOut;

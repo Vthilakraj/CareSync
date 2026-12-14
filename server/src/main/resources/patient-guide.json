@@ -1,0 +1,238 @@
+[
+  {
+    "id": "next",
+    "title": "Start with the care team",
+    "question": "What should I do next?",
+    "choices": [
+      {
+        "when": {
+          "disposition": "FURTHER_ASSESSMENT"
+        },
+        "instruction": "Ask the clinician what still needs assessment and who will update you. Have the team write down the next step before you leave."
+      },
+      {
+        "when": {
+          "disposition": "ADMISSION_CONSIDERED"
+        },
+        "instruction": "Ask the clinician to explain the decision under discussion, who will decide and what happens next. Wait for direct instructions from your care team."
+      },
+      {
+        "when": {
+          "disposition": "DISCHARGE_APPROVED"
+        },
+        "instruction": "Review the written discharge plan with your team. In your own words, explain what you will do at home and who you will call if anything is unclear."
+      },
+      {
+        "when": {
+          "disposition": "OTHER"
+        },
+        "instruction": "Ask your clinician to explain the documented decision and give you written next steps, including who to contact."
+      },
+      {
+        "when": {
+          "risk": "HIGH"
+        },
+        "instruction": "Ask for a clinician review of your discharge plan. Bring up any difficulty getting medicines, testing supplies or help at home before you leave."
+      },
+      {
+        "when": {
+          "risk": "MEDIUM"
+        },
+        "instruction": "Tell the care team about barriers such as cost, transport or getting supplies. Ask who can help arrange the next visit."
+      },
+      {
+        "when": {},
+        "instruction": "Ask for written instructions and an after-hours contact number. Repeat the plan in your own words so the team can clear up any gaps."
+      }
+    ]
+  },
+  {
+    "id": "meds",
+    "title": "Check the medicine list",
+    "question": "What should I ask about medicines?",
+    "choices": [
+      {
+        "when": {
+          "insulin": "Up"
+        },
+        "instruction": "An insulin change was recorded during the stay. Ask the team to show you the current written schedule and watch you demonstrate the steps. Never change a dose based on this guide."
+      },
+      {
+        "when": {
+          "insulin": "Down"
+        },
+        "instruction": "An insulin change was recorded during the stay. Confirm the current written schedule with the team and ask what to do if you miss a meal. Never change a dose based on this guide."
+      },
+      {
+        "when": {
+          "med_change": "Ch"
+        },
+        "instruction": "A medicine change was recorded. Compare your old list with the signed plan. Ask a pharmacist which instructions changed before following either list."
+      },
+      {
+        "when": {
+          "insulin": "Steady"
+        },
+        "instruction": "Insulin was recorded during the stay. Ask whether it is part of your home plan and how to store and use it safely. Follow only your clinician’s written instructions."
+      },
+      {
+        "when": {
+          "diabetes_med": "No"
+        },
+        "instruction": "No diabetes medicine was recorded for this stay. Confirm your home list with the clinician. A missing entry is never a reason to start or stop medicine."
+      },
+      {
+        "when": {},
+        "instruction": "Bring a list of prescriptions, supplements and over-the-counter medicines. Ask the pharmacist to explain the purpose, timing and refill plan for each item."
+      }
+    ]
+  },
+  {
+    "id": "glucose",
+    "title": "Plan glucose checks",
+    "question": "When should I check my blood sugar?",
+    "choices": [
+      {
+        "when": {
+          "glucose": ">300"
+        },
+        "instruction": "The stay included a glucose result in the highest recorded category. Ask your clinician for your personal targets, when to check, and which readings need a call. This historical entry cannot tell you your current glucose."
+      },
+      {
+        "when": {
+          "glucose": ">200"
+        },
+        "instruction": "Your hospital record includes an elevated glucose category. Ask how it compares with your individual target. Get a written plan for checks at home and find out which readings need a call. This entry describes the hospital stay only."
+      },
+      {
+        "when": {
+          "glucose": "None"
+        },
+        "instruction": "No serum glucose test was recorded for this stay. Ask whether you need home checks. If you do, ask for a meter demonstration, a testing schedule and a plan for readings outside your range."
+      },
+      {
+        "when": {},
+        "instruction": "Ask for your personal glucose range and testing schedule. If you monitor at home, note the time, result, meals and symptoms. Bring the record or meter to your next visit."
+      }
+    ]
+  },
+  {
+    "id": "follow",
+    "title": "Arrange follow-up",
+    "question": "How do I prepare for my follow-up?",
+    "choices": [
+      {
+        "when": {
+          "number_inpatient": "0",
+          "number_emergency": "0"
+        },
+        "instruction": "Confirm the date, location and phone number for your next visit. Bring your medicine list and any glucose log. If transport or costs make this difficult, ask the clinic for help."
+      },
+      {
+        "when": {},
+        "instruction": "You have prior hospital or emergency visits on record. Tell the team what made care difficult last time. Confirm the next appointment, travel arrangements and a number to call if you cannot attend."
+      }
+    ]
+  },
+  {
+    "id": "a1c",
+    "title": "Understand your HbA1c",
+    "question": "What does my HbA1c mean?",
+    "choices": [
+      {
+        "when": {
+          "a1c": "None"
+        },
+        "instruction": "No HbA1c test was recorded for this stay. Ask whether a recent result is available and when the team wants it checked. HbA1c reflects average blood glucose over about three months."
+      },
+      {
+        "when": {},
+        "instruction": "Ask for the exact HbA1c result and how it compares with your individual goal. The record gives only a category. HbA1c reflects glucose over roughly three months. Ask when to repeat it."
+      }
+    ]
+  },
+  {
+    "id": "food",
+    "title": "Make meals manageable",
+    "question": "What can I eat?",
+    "choices": [
+      {
+        "when": {
+          "insulin": "Steady"
+        },
+        "instruction": "Ask how meals fit with your prescribed insulin schedule and what to do if you cannot eat. A sample meal to discuss with your dietitian is vegetables, grilled tofu or fish, and brown rice. Follow any dietary restrictions from your team."
+      },
+      {
+        "when": {},
+        "instruction": "Ask your dietitian whether the plate method suits you. One example is half non-starchy vegetables, a quarter protein and a quarter high-fiber carbohydrate. Follow any kidney, heart or other dietary restrictions from your team."
+      }
+    ]
+  },
+  {
+    "id": "movement",
+    "title": "Return to activity safely",
+    "question": "What activity is safe?",
+    "choices": [
+      {
+        "when": {},
+        "instruction": "Ask which activities are safe during recovery. If your team clears walking, discuss short, comfortable walks and when to stop. Ask how activity may affect your glucose and what to do if you feel unwell."
+      }
+    ]
+  },
+  {
+    "id": "feet",
+    "title": "Check your feet",
+    "question": "How do I look after my feet?",
+    "choices": [
+      {
+        "when": {},
+        "instruction": "Check the tops, soles and spaces between toes daily. Use a mirror or ask for help. Wear well-fitting shoes. Contact your care team promptly about a new sore, swelling, redness or color change."
+      }
+    ]
+  },
+  {
+    "id": "sick",
+    "title": "Prepare for illness",
+    "question": "What if I get sick?",
+    "choices": [
+      {
+        "when": {},
+        "instruction": "Ask for a written sick-day plan while you are well. It should explain monitoring, fluids, medicines and when to call. If you are sick now, contact the care team for individual instructions. If you cannot keep fluids down, seek urgent medical care."
+      }
+    ]
+  },
+  {
+    "id": "urgent",
+    "title": "Know when to get help",
+    "question": "When should I get urgent help?",
+    "choices": [
+      {
+        "when": {},
+        "instruction": "For chest pain, trouble breathing, fainting, a seizure, severe confusion or inability to wake, call local emergency services now. For any new urgent symptoms, seek immediate clinical assessment. Do not wait for an online answer or rely on the score."
+      }
+    ]
+  },
+  {
+    "id": "risk",
+    "title": "Understand the estimate",
+    "question": "What does my risk score mean?",
+    "choices": [
+      {
+        "when": {
+          "risk": "HIGH"
+        },
+        "instruction": "A higher estimate flags this encounter for clinician review. It cannot explain why a return might happen. Ask the team to check the medicine list, monitoring plan and access to follow-up together."
+      },
+      {
+        "when": {
+          "risk": "MEDIUM"
+        },
+        "instruction": "The estimate is in the middle demo band. Discuss barriers to follow-up and ask the team to check your monitoring and medicine instructions."
+      },
+      {
+        "when": {},
+        "instruction": "A lower estimate still misses some early returns. Follow the care plan and seek help for new symptoms regardless of the displayed score."
+      }
+    ]
+  }
+]

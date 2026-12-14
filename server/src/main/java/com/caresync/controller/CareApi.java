@@ -2,6 +2,7 @@ package com.caresync.controller;
 
 import com.caresync.dto.Requests.*;
 import com.caresync.model.Patient;
+import com.caresync.recommendation.PatientGuide;
 import com.caresync.repository.*;
 import com.caresync.service.*;
 import com.caresync.service.Insights.Range;
@@ -23,14 +24,27 @@ public class CareApi {
   private final Workflow flow;
   private final ReadModel read;
   private final Insights stats;
+  private final PatientGuide guide;
 
   public CareApi(
-      Store db, PatientRepository patients, Workflow flow, ReadModel read, Insights stats) {
+      Store db,
+      PatientRepository patients,
+      Workflow flow,
+      ReadModel read,
+      Insights stats,
+      PatientGuide guide) {
     this.db = db;
     this.patients = patients;
     this.flow = flow;
     this.read = read;
     this.stats = stats;
+    this.guide = guide;
+  }
+
+  private Map<String, Object> withGuide(long id) {
+    var data = read.prediction(id);
+    data.put("guide", guide.forAssessment(data));
+    return data;
   }
 
   private long actor(Principal user) {
@@ -71,13 +85,13 @@ public class CareApi {
   @PostMapping("/encounters/{id}/predictions")
   @PreAuthorize(TEAM)
   Object predict(@PathVariable long id, Principal user) {
-    return read.prediction(flow.predict(id, actor(user)));
+    return withGuide(flow.predict(id, actor(user)));
   }
 
   @PostMapping("/assessments")
   @PreAuthorize(TEAM)
   Object assess(@Valid @RequestBody EncounterInput input, Principal user) {
-    return read.prediction(flow.assess(input, actor(user)));
+    return withGuide(flow.assess(input, actor(user)));
   }
 
   @GetMapping("/predictions")
@@ -92,7 +106,7 @@ public class CareApi {
 
   @GetMapping("/predictions/{id}")
   Object get(@PathVariable long id) {
-    return read.prediction(id);
+    return withGuide(id);
   }
 
   @GetMapping("/predictions/{id}/tasks")

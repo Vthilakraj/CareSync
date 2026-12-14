@@ -1,3 +1,4 @@
+import { patientGuide } from "./guide.js";
 import {
   state,
   esc,
@@ -30,7 +31,10 @@ import { dashboard } from "./charts.js";
 
 const desc = {
   patients: ["Patients", "Register and manage fictional patients."],
-  assessments: ["Assessments", "Review diabetes readmission estimates and clinical decisions."],
+  assessments: [
+    "Assessments",
+    "Open an assessment for its patient guide, risk estimate and clinical review.",
+  ],
   tasks: ["Action plans", "Track review tasks and clinician approvals."],
   follow: ["Follow-ups", "Coordinate follow-up dates and ownership."],
   audit: ["Audit log", "Recorded activity in this workspace. Times are in UTC."],
@@ -194,7 +198,8 @@ function task(t) {
  ${team() && open ? `<div class="buttons">${doctor() && t.status === "PENDING" ? control("approve", "Approve", "check", "soft") : ""}${t.status === "APPROVED" ? control("complete", "Complete", "circle-check", "soft") : ""}${doctor() ? control("schedule", "Assign & schedule", "calendar-clock") + control("dismiss", "Dismiss", "x", "plain") : ""}</div>` : ""}</article>`;
 }
 async function assessment(id) {
-  const p = (state.result = await api("predictions/" + id));
+  const p = await api("predictions/" + id);
+  if (state.route === "assessment" && state.id === id) state.result = p;
   const observed = p.observed_at;
   return (
     back("assessments", "Assessments") +
@@ -208,6 +213,7 @@ async function assessment(id) {
  <div><small>Predicted return in &lt;30 days</small><h2>${p.label}</h2><small>Demo threshold ${pct(p.threshold_value)}</small></div>
  <div><small>Logistic regression · ${esc(p.model_version)}</small><h3>${p.mode === "TRAINED" ? "Trained model" : "Mock fixture"} · Academic demo</h3>${button("help", "Model limits", "circle-help", "link")}</div></section>
  <div class="notice">${icon("shield-alert", 18)}<span>For learning with fictional data only. A score cannot determine treatment or admission. Seek immediate clinical assessment for urgent symptoms.</span></div>
+ ${patientGuide(p)}
  <section class="columns"><div class="panel"><div class="panel-head"><h2>Action plan</h2><small>${p.tasks.filter((t) => t.status === "COMPLETED").length} of ${p.tasks.length} completed</small></div>${p.tasks.map(task).join("")}</div>
  <aside class="stack"><div class="panel detail"><h2>Clinical review</h2>${p.reviews.length ? p.reviews.map((r) => `<div class="record"><h3>${words(r.disposition)}</h3><p>${esc(r.notes)}</p><small>${esc(r.display_name)} · ${time(r.created_at)} UTC</small></div>`).join("") : "<p>Pending clinician decision</p>"}
  ${doctor() ? button("review", p.reviews.length ? "Add review" : "Record review", "clipboard-pen", "btn primary") : "<small>Only doctors can record a decision.</small>"}</div>

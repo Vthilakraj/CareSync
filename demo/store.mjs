@@ -1,6 +1,16 @@
 // Browser-only repository for the isolated, fictional demonstration.
 import model from "../model-artifacts/logistic.json" with { type: "json" };
 
+import guideTopics from "../server/src/main/resources/patient-guide.json" with { type: "json" };
+export function withGuide(p) {
+  const guide = guideTopics.map(({ id, title, question, choices }) => {
+    const choice = choices.find((c) =>
+      Object.entries(c.when).every(([key, val]) => String(p[key]) === val),
+    );
+    return { id, title, question, instruction: choice.instruction };
+  });
+  return { ...p, guide };
+}
 const policy = { medium: 0.3, high: 0.7, threshold: model.demoThreshold };
 const users = ["DOCTOR", "STAFF", "ADMIN"].map((user_role, i) => ({
   id: i + 1,
@@ -345,7 +355,7 @@ function read(path, q) {
     case "predictions":
       if (id) {
         check(assessments[id - 1], "Assessment unavailable in this tab.");
-        return assessments[id - 1];
+        return withGuide(assessments[id - 1]);
       }
       return list(
         assessments
@@ -364,22 +374,20 @@ function read(path, q) {
         .slice(0, 5);
     case "tasks": {
       const status = q.status ?? "OPEN";
-      const tasks = assessments
-        .filter(matches)
-        .flatMap((p) =>
-          p.tasks
-            .filter(
-              (t) =>
-                (!q.rule || q.rule === t.rule_code) &&
-                (status === "OPEN" ? active(t) : !status || status === t.status),
-            )
-            .map((t) => ({
-              ...t,
-              name: p.name,
-              patient_code: p.patient_code,
-              patient_id: p.patient_id,
-            })),
-        );
+      const tasks = assessments.filter(matches).flatMap((p) =>
+        p.tasks
+          .filter(
+            (t) =>
+              (!q.rule || q.rule === t.rule_code) &&
+              (status === "OPEN" ? active(t) : !status || status === t.status),
+          )
+          .map((t) => ({
+            ...t,
+            name: p.name,
+            patient_code: p.patient_code,
+            patient_id: p.patient_id,
+          })),
+      );
       return list(
         tasks.sort((a, b) => (a.due_at || "9999").localeCompare(b.due_at || "9999") || b.id - a.id),
       );
@@ -412,7 +420,7 @@ function write(path, data, at) {
   if (resource === "assessments") {
     const p = assess(people[data.patientId - 1], data, at);
     log("PREDICTION_CREATED", p.id, at);
-    return p;
+    return withGuide(p);
   }
   if (resource === "tasks") {
     const task = assessments.flatMap((p) => p.tasks).find((t) => t.id === Number(id));

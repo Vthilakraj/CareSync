@@ -105,6 +105,56 @@ async function run() {
     const id = p.url().split("/").at(-1);
     if (captures) await p.waitForSelector("#toast:not(.show)", { state: "attached" });
     await capture("assessment");
+    await see('.care-guide:has-text("Robin Demo")');
+    assert.equal(await p.locator(".care-steps article").count(), 3);
+    await act("ask");
+    await see(".assistant");
+    await fill("question", "What can I eat for breakfast?");
+    await submit();
+    await see(".reply:has-text('dietitian')");
+    await capture("assistant");
+    await click('.topics [data-id="risk"]');
+    await see(".reply:has-text('18.9%')");
+    await fill("question", "Can I increase my insulin dose?");
+    await submit();
+    await see(".reply.warning:has-text('pharmacist')");
+    await fill("question", "I have chest pain");
+    await submit();
+    await see(".reply.warning:has-text('emergency services now')");
+    await fill("question", "<img src=x> unknown");
+    await submit();
+    assert.equal(await p.locator("#conversation img").count(), 0);
+    await see(".reply:has-text('match that question')");
+    await act("close");
+    await p.setViewportSize({ width: 375, height: 812 });
+    await act("ask");
+    await click('.topics [data-id="glucose"]');
+    await see(".reply:has-text('personal glucose range')");
+    assert.equal(await p.locator("#conversation .question").count(), 1);
+    assert(
+      await p.evaluate(() =>
+        [document.documentElement, document.querySelector("#modal")].every(
+          (el) => el.scrollWidth <= el.clientWidth,
+        ),
+      ),
+    );
+    await capture("assistant-mobile");
+    await click('#modal [data-do="handout"]');
+    assert.equal(await p.locator("#handout article").count(), 11);
+    await see("#handout .warning");
+    await p.setViewportSize({ width: 1440, height: 1000 });
+    await capture("handout");
+    await p.emulateMedia({ media: "print" });
+    assert(!(await at("#app").isVisible()));
+    assert(await at("#handout").isVisible());
+    if (captures)
+      await p.pdf({
+        path: path.join(captures, "handout.pdf"),
+        format: "A4",
+        margin: { top: "12mm", bottom: "12mm", left: "12mm", right: "12mm" },
+      });
+    await p.emulateMedia({ media: "screen" });
+    await act("close");
     await act("schedule");
     await fill("dueAt", day(5));
     await submit();
@@ -119,6 +169,7 @@ async function run() {
     await submit();
     await see(".record");
     assert.match(await at(".record p").innerText(), /<test>/);
+    await see(".care-guide:has-text('still needs assessment')");
     await act("outcome");
     await select("earlyReadmission", "No");
     await fill("observedAt", day());
@@ -179,6 +230,8 @@ async function run() {
       assert.match(cli.stdout, /Clinical decision · FURTHER_ASSESSMENT/);
       assert.match(cli.stdout, /Review discharge education \| COMPLETED/);
       assert.match(cli.stdout, /Early return observed · false/);
+      assert.match(cli.stdout, /Patient guide/);
+      assert.match(cli.stdout, /still needs assessment/);
       assert.match(cli.stdout, /Signed out/);
       console.log("Java console matched the browser assessment, plan, review and outcome.");
     }
