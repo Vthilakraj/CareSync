@@ -75,3 +75,27 @@ A single HTTP client reused an authenticated session over loopback on the same L
 | One prediction with plan | 6.4 ms | 10.6 ms |
 
 The recent-assessments query selects the requested page before joining patient and review data. A previous development run of the earlier query gave a 70.8 ms median on the same fixture. Run your own measurements before choosing infrastructure or setting service targets.
+
+## Standalone browser demo
+
+The public link in the README opens a self-contained copy of the interface at a fixed Git revision. It needs no API credentials or connection to a patient database. The source in [demo](../demo) uses the same exported model, numeric transformations, categories, thresholds and synthetic cases as the Java demonstration. The role selector simulates a workflow in a single tab. Keep real records out of it.
+
+To rebuild after changing the web assets or the model, install Node.js 22.12 or later and run these commands from the project root.
+
+```powershell
+npm ci --prefix demo
+npm --prefix demo test
+npm --prefix demo run build
+```
+
+The build writes [docs/index.html](index.html). To recheck the generated page after installing Playwright as above, run the following in PowerShell.
+
+```powershell
+Remove-Item Env:CARESYNC_URL -ErrorAction SilentlyContinue
+$env:PORTABLE_DEMO="1"
+node tests/browser.cjs
+```
+
+The test serves the file on a temporary loopback port. Set `CARESYNC_URL` to a published demo URL to test a hosted copy. Clear `PORTABLE_DEMO` before testing the Java backend again. After publishing a changed file, update the README links to the tested revision.
+
+Both public links passed the signed-out Chromium workflow, including patient registration, scoring, task approval, review, outcome tracking, CSV download and role switching. The public build shows Dr. Nivas Puli as the doctor and uses initials for the profile picture.

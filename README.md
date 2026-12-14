@@ -1,5 +1,17 @@
 # CareSync
 
+## [Open the live CareSync demo](https://htmlpreview.github.io/?https://github.com/Vthilakraj/CareSync/blob/76fc0ee29206454acf71c7219b7429e8349d1f84/docs/index.html)
+
+**No sign-in or installation required.** The dashboard opens as **Dr. Nivas Puli**. Select **New assessment**, choose a fictional patient and click **Fill sample values** to get started.
+
+[Alternate demo link](https://rawcdn.githack.com/Vthilakraj/CareSync/76fc0ee29206454acf71c7219b7429e8349d1f84/docs/index.html) · [Download the standalone HTML file](https://github.com/Vthilakraj/CareSync/blob/main/docs/index.html)
+
+The alternate host may ask you to select **Open the page**. For offline use, open the HTML file on GitHub, select **Download raw file**, then open the downloaded file in a browser.
+
+The public demo runs in your browser with the exported logistic regression model. Role changes are simulated. Edits stay in your tab for the current UTC day. Use fictional data only. The full Java application below provides shared database storage, password-based access and the console.
+
+## Project overview
+
 **Diabetes readmission assessment, clinician review and follow-up** · Java 21 · Spring Boot · MySQL · Maven
 
 CareSync estimates whether an inpatient encounter involving diabetes will have a recorded return in fewer than 30 days. The website and Java console use one authenticated API. A separate rules service suggests review tasks. A doctor records the decision, and the team records the observed outcome later.
