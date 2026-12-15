@@ -285,4 +285,51 @@ class ApiTest {
         db.count(
             "SELECT COUNT(*) FROM patients WHERE patient_code=?", key.toUpperCase(Locale.ROOT)));
   }
+
+  @Test
+  void signupNeedsApproval() throws Exception {
+    var name = code().replace("-", "").toLowerCase(Locale.ROOT);
+    var data =
+        new HashMap<String, String>(
+            Map.of(
+                "username",
+                name,
+                "password",
+                password,
+                "fullName",
+                "Demo Person",
+                "role",
+                "ADMIN",
+                "email",
+                "demo@example.org",
+                "phone",
+                "0123456789"));
+    mvc.perform(body(post("/api/auth/signup"), data)).andExpect(status().isBadRequest());
+    data.put("role", "STAFF");
+    mvc.perform(
+            post("/api/auth/signup")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(data)))
+        .andExpect(status().isForbidden());
+    assertTrue(result(body(post("/api/auth/signup"), data)).get("pending").asBoolean());
+    mvc.perform(body(post("/api/auth/signup"), data)).andExpect(status().isBadRequest());
+    mvc.perform(
+            post("/api/auth/login")
+                .with(csrf())
+                .param("username", name)
+                .param("password", password))
+        .andExpect(status().isUnauthorized());
+    long id = db.count("SELECT id FROM users WHERE username=?", name);
+    String url = "/api/auth/requests/" + id + "/approve";
+    mvc.perform(post(url).with(csrf()).with(user("doctor").roles("DOCTOR")))
+        .andExpect(status().isForbidden());
+    mvc.perform(post(url).with(csrf()).with(user("admin").roles("ADMIN")))
+        .andExpect(status().isOk());
+    mvc.perform(
+            post("/api/auth/login")
+                .with(csrf())
+                .param("username", name)
+                .param("password", password))
+        .andExpect(status().isNoContent());
+  }
 }

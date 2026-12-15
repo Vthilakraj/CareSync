@@ -15,6 +15,14 @@ javac -version
 
 Both Java tools should report 21. Maven should end with `BUILD SUCCESS` and produce `server\target\server-1.0.0.jar`. If the wrapper selects another Java version, set `JAVA_HOME` to your JDK directory and reopen the terminal. The [README](../README.md) has the two-terminal quick start.
 
+## Signing in
+
+The web interface starts on **Login**. For a fictional demo choose **Fill demo credentials** and then **Login to dashboard**. The demo username is `nivas` and the demo password is `CareSync@123`. These values only select the existing simulated doctor role in demo mode. A demo session can switch roles in the profile menu.
+
+**Sign Up** accepts a fictional name, email, ten-digit phone number, username, requested role and password. Choose a temporary password of at least 12 characters and no more than 72 UTF-8 bytes. The standalone public HTML keeps a salted password verifier in tab storage until the UTC day changes or the tab closes. If storage is blocked, the account lasts until reload. Never reuse a real password.
+
+On the Java server, the database stores a BCrypt password hash and the submitted profile details. H2 resets on restart. A configured MySQL server keeps the data. Demo registrations are enabled immediately and stored under the internal prefix `demo-join-`. In a Java demo, enter that prefix before a registered username at the console password prompt. Use the plain username on the website. Outside demo mode, both clients use the approved username with no prefix.
+
 ## Persistent MySQL
 
 Use MySQL 8.4. Create a separate empty schema for this project. In a local administrative MySQL session execute the following statements. MySQL returns a one-time generated password. Store it in a password manager.
@@ -38,7 +46,7 @@ $env:DEMO="true"
 java -jar .\server\target\server-1.0.0.jar
 ```
 
-The first launch applies two migrations and generates fictional data. Wait for `Started CareSync`. Refreshing or restarting with the same database preserves changes. Use a fresh database if you want to repeat the original demonstration. The optional command `.\mvnw.cmd -pl server spring-boot:run` uses the same environment variables.
+The first launch applies three migrations and generates fictional data. Wait for `Started CareSync`. Refreshing or restarting with the same database preserves changes. Use a fresh database if you want to repeat the original demonstration. The optional command `.\mvnw.cmd -pl server spring-boot:run` uses the same environment variables.
 
 ## Console
 
@@ -63,7 +71,7 @@ $env:ADMIN_PASSWORD=[System.Net.NetworkCredential]::new("",(Read-Host "Admin pas
 java -jar .\server\target\server-1.0.0.jar
 ```
 
-These variables bootstrap new accounts. Existing hashes are preserved. Passwords are BCrypt-hashed. The role selector is unavailable in this mode. Account provisioning and password rotation beyond bootstrap need separate administration.
+These variables bootstrap new accounts. Existing hashes are preserved. Passwords are BCrypt-hashed. The role selector is unavailable in this mode. To accept registrations, configure an administrator. New Doctor and Care staff accounts remain disabled until an administrator verifies the identity and requested role in the profile menu under **Account requests**. Rejection deletes the pending request. Password rotation requires separate administration. The password help dialog provides instructions only.
 
 | Operation | Doctor | Staff | Admin |
 | --- | :---: | :---: | :---: |

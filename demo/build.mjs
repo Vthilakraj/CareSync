@@ -43,15 +43,6 @@ const localDemo = {
           .replaceAll("/mark.svg", logo);
       }
       if (name === "app.js") {
-        s = section(
-          s,
-          "function login()",
-          "async function start(",
-          [
-            "let signedOut=false;",
-            'function login(){state.me=null;$("#app").innerHTML=`<main class="login"><section class="panel" id="login">${brand}<h1>Explore CareSync</h1><p>Choose a role to continue. Use fictional data only. Changes stay in this tab.</p><div class="buttons">${demoButtons()}</div></section></main>`;}',
-          ].join("\n"),
-        );
         // Repository preview services can set a base URL that would send fragment links
         // to the raw source. Keep hash navigation in the current document.
         s = s
@@ -59,16 +50,12 @@ const localDemo = {
             "if (anchor.hash && anchor.hash === location.hash) route();",
             'if (anchor.getAttribute("href")?.startsWith("#")) { e.preventDefault(); if(anchor.hash===location.hash)route();else location.hash=anchor.hash; }',
           )
-          .replaceAll("sessionStorage.signedOut", "signedOut")
-          .replaceAll("delete signedOut;", "signedOut=false;")
-          .replace('location.replace("/");', "login();")
           .replace(
             'history.replaceState(null, "", "#dashboard");',
             'if(location.hash!=="#dashboard")location.hash="dashboard";',
           )
           .replace("Fictional patient data", "Fictional data · This tab only")
           .replace('href="/"', 'href="./"');
-        s = section(s, 'if (f.id === "login")', 'if (f.id === "filters")', "");
         s =
           'import {exportCsv} from "./store.mjs";\n' +
           s.replace(

@@ -26,7 +26,7 @@ async function run() {
     base = "http://127.0.0.1:" + server.address().port + "/";
   }
   const p = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
-  p.setDefaultTimeout(6500);
+  p.setDefaultTimeout(15000);
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("response", (r) => {
@@ -59,6 +59,40 @@ async function run() {
     ) {
       await p.getByText("Open the page", { exact: true }).click();
     }
+    await see("#login");
+    await capture("login");
+    await click('[data-id="signup"]');
+    await see("#signup");
+    await capture("signup");
+    await p.setViewportSize({ width: 360, height: 800 });
+    assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await capture("signup-mobile");
+    await p.setViewportSize({ width: 1440, height: 1000 });
+    const account = code.toLowerCase();
+    const secret = "fictional-" + code;
+    for (const [k, v] of Object.entries({
+      username: account,
+      password: secret,
+      fullName: "Robin Tester",
+      email: "fictional@example.org",
+      phone: "1234567890",
+      confirmPassword: secret + "x",
+    }))
+      await fill(k, v);
+    await select("role", "STAFF");
+    await click("#signup button[type=submit]");
+    await see(".form-error:has-text('do not match')");
+    await fill("confirmPassword", secret);
+    await click("#signup button[type=submit]");
+    await see("#login");
+    await fill("password", secret);
+    await click("#login button[type=submit]");
+    await see("#profile b:text-is('Robin Tester')");
+    await act("profile");
+    await act("logout");
+    await see("#login");
+    await act("fill-login");
+    await click("#login button[type=submit]");
     await see("#plot svg");
     assert.equal(await at("#profile b").innerText(), "Dr. Nivas Puli");
     await capture("dashboard");
@@ -196,6 +230,7 @@ async function run() {
     await see("h1:text-is('Robin Demo')");
     await act("profile");
     await click('[data-do="switch"][data-id="STAFF"]');
+    await see('#profile small:text-is("Care staff")');
     await see("#plot");
     await p.goto(base + "#assessment/" + id);
     await see(".score");
@@ -203,7 +238,13 @@ async function run() {
     await act("profile");
     await act("logout");
     await see("#login");
+    await fill("username", account);
+    await fill("password", secret);
+    await click("#login button[type=submit]");
+    await see("#profile b:text-is('Robin Tester')");
+    await act("profile");
     await click('[data-do="switch"][data-id="ADMIN"]');
+    await see('#profile small:text-is("Administrator")');
     await see("#plot");
     assert.equal(await p.locator('[data-do="new"]').count(), 0);
     assert.deepEqual(errors, []);

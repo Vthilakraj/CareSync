@@ -1,3 +1,4 @@
+import { login, register, signIn, accessAction } from "./auth.js";
 import { openAssistant, openGuide, answer } from "./guide.js";
 import {
   $,
@@ -52,21 +53,11 @@ const demoButtons = (exclude) =>
     .join("");
 let pass = 0,
   timer;
-function login() {
-  state.me = null;
-  $("#app").innerHTML =
-    `<main class="login"><section class="panel">${brand}<h1>Welcome back</h1><p>Sign in to your CareSync workspace.</p><form id="login">
- <label>Username<input autocomplete="username" required name="username" autofocus></label>
- <label>Password<input autocomplete="current-password" type="password" required name="password"></label>
- ${errorHtml}<button type="submit" class="btn primary">Sign in ${icon("arrow-right", 16)}</button></form>
- ${state.auth.demo ? `<div class="demo-login"><h3>Explore the demo</h3><p>Choose a role to try the synthetic workspace.</p><div class="buttons">${demoButtons()}</div></div>` : ""}</section></main>`;
-}
 async function start(demoRole) {
   state.auth = await api("csrf");
-  if (demoRole || (state.auth.demo && !state.auth.authenticated && !sessionStorage.signedOut)) {
+  if (demoRole) {
     await post("auth/demo?role=" + (demoRole || "DOCTOR"));
     state.auth = await api("csrf");
-    delete sessionStorage.signedOut;
   }
   if (!state.auth.authenticated) return login();
   const user = (state.me = await api("auth/me"));
@@ -90,6 +81,7 @@ async function start(demoRole) {
  <span class="avatar tone1">${esc(initials(user.display_name))}</span>
  <span><b>${esc(user.display_name)}</b><small>${roleName(user.user_role)}</small></span>${icon("chevron-down", 16)}</button>
  <div class="popover account-menu" hidden><b>${esc(user.display_name)}</b><small>${roleName(user.user_role)}</small>
+ ${!user.demo && user.user_role === "ADMIN" ? button("requests", "Account requests", "user-check", "btn small") : ""}
  ${user.demo ? `<h4>Switch demo role</h4>${demoButtons(user.user_role)}` : ""}
  ${button("help", "Help & resources", "circle-help", "btn small")}${button("logout", "Sign out", "log-out", "btn small")}</div></div></header>
  <main id="main" tabindex="-1"></main></div>`;
@@ -161,6 +153,14 @@ async function action(el) {
       close();
       history.replaceState(null, "", "#dashboard");
       return start(id);
+    case "auth-tab":
+    case "fill-login":
+    case "forgot":
+    case "requests":
+    case "grant":
+    case "reject":
+    case "reveal":
+      return accessAction(a, id, el);
     case "profile":
       $(".account-menu").hidden = !$(".account-menu").hidden;
       $("#profile").setAttribute("aria-expanded", String(!$(".account-menu").hidden));
@@ -184,8 +184,12 @@ async function action(el) {
       return close();
     case "logout":
       await post("auth/logout");
-      sessionStorage.signedOut = "yes";
-      location.replace("/");
+
+      state.me = null;
+      close();
+      $("#modal").replaceChildren();
+      location.hash = "dashboard";
+      await start();
       return;
     case "series": {
       const hidden = state.hidden;
@@ -267,9 +271,10 @@ document.addEventListener("submit", async (e) => {
   if (err) err.textContent = "";
   try {
     if (f.id === "ask-care") return answer(data.question);
+    if (f.id === "signup") return await register(data);
     if (f.id === "login") {
-      await post("auth/login", new URLSearchParams(data));
-      delete sessionStorage.signedOut;
+      await signIn(data);
+
       await start();
     } else if (f.id === "filters") {
       state.page = 0;

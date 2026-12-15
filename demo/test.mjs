@@ -95,3 +95,26 @@ test("local topic retrieval, clinical boundaries and urgent language", () => {
   ])
     assert.equal(topicFor(q), id, q);
 });
+
+test("a demo signup has its own profile and survives logout without granting admin", async () => {
+  const data = {
+    username: "jane_demo",
+    password: "demo-test-only",
+    role: "STAFF",
+    fullName: "Jane Demo",
+  };
+  await api("auth/logout", "POST");
+  await assert.rejects(api("auth/signup", "POST", { ...data, role: "ADMIN" }));
+  await api("auth/signup", "POST", data);
+  await assert.rejects(api("auth/signup", "POST", data));
+  const credentials = new URLSearchParams({ username: data.username, password: "incorrect" });
+  await assert.rejects(api("auth/login", "POST", credentials));
+  credentials.set("password", data.password);
+  await api("auth/login", "POST", credentials);
+  assert.equal((await api("auth/me")).display_name, "Jane Demo");
+  assert.equal((await api("auth/me")).user_role, "STAFF");
+  await api("auth/logout", "POST");
+  assert.equal((await api("csrf")).authenticated, false);
+  await api("auth/login", "POST", credentials);
+  assert.equal((await api("auth/me")).username, data.username);
+});

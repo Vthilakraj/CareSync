@@ -55,7 +55,8 @@ public class SecurityConfig {
     return http.securityContext(c -> c.securityContextRepository(contexts))
         .authorizeHttpRequests(
             a ->
-                a.requestMatchers("/api/csrf", "/api/auth/login", "/api/auth/demo")
+                a.requestMatchers(
+                        "/api/csrf", "/api/auth/login", "/api/auth/demo", "/api/auth/signup")
                     .permitAll()
                     .requestMatchers("/api/**")
                     .authenticated()

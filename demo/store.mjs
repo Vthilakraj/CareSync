@@ -338,7 +338,7 @@ function read(path, q) {
     case "counts":
       return counts();
     case "owners":
-      return users.slice(0, 2);
+      return users.filter((u) => u.user_role !== "ADMIN");
     case "analytics":
       return analytics(q);
     case "audit":
@@ -461,10 +461,60 @@ function write(path, data, at) {
   throw Error("Unknown action.");
 }
 // Store only user-created demo events for the life of this tab, never on a server.
-const key = "caresync-sandbox-v1";
+
+const key = "caresync-login-v2";
+const accounts = new Map();
+async function verifier(password, salt) {
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, [
+    "deriveBits",
+  ]);
+  const hash = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt: encoder.encode(salt), iterations: 600000 },
+    key,
+    256,
+  );
+  return Array.from(new Uint8Array(hash)).join("-");
+}
+function addAccount(a) {
+  const profile = {
+    ...users[a.role === "DOCTOR" ? 0 : 1],
+    id: users.length + 1,
+    display_name: a.fullName,
+    username: a.username,
+  };
+  users.push(profile);
+  accounts.set(a.username, { ...a, id: profile.id });
+}
+async function signup({ username, password, role, fullName }) {
+  check(
+    /^[a-z0-9_]{4,30}$/.test(username) &&
+      !["admin", "staff", "doctor", "nivas"].includes(username) &&
+      !accounts.has(username),
+    "Choose a different username.",
+  );
+  check(
+    ["STAFF", "DOCTOR"].includes(role) &&
+      fullName.length >= 2 &&
+      /^[\p{L}][\p{L} .’'-]*$/u.test(fullName),
+    "Check the name and role.",
+  );
+  check(
+    password.trim() && password.length >= 12 && new TextEncoder().encode(password).length <= 72,
+    "Use 12 characters or more, up to 72 bytes.",
+  );
+  const salt = crypto.randomUUID();
+  const hash = await verifier(password, salt);
+  check(!accounts.has(username), "Choose a different username.");
+  addAccount({ username, role, fullName, salt, hash });
+  persist();
+  return { pending: false };
+}
+
 try {
   const saved = JSON.parse(sessionStorage.getItem(key));
   if (saved?.day === today) {
+    for (const a of saved.accounts || []) addAccount(a);
     for (const a of saved.actions) {
       me = users[a.role - 1];
       write(a.path, a.data, a.at);
@@ -477,13 +527,28 @@ try {
 }
 function persist() {
   try {
-    sessionStorage.setItem(key, JSON.stringify({ day: today, actions, role: me?.id || 0 }));
+    sessionStorage.setItem(
+      key,
+      JSON.stringify({ day: today, accounts: [...accounts.values()], actions, role: me?.id || 0 }),
+    );
   } catch {}
 }
 export async function api(endpoint, method = "GET", data) {
   const [path, search] = endpoint.split("?"),
     q = Object.fromEntries(new URLSearchParams(search));
-  if (path === "csrf") return { demo: true, authenticated: !!me };
+  if (path === "csrf") return { demo: true, portable: true, authenticated: !!me };
+  if (path === "auth/signup") return signup(data);
+  if (path === "auth/login") {
+    const a = accounts.get(data.get("username"));
+    check(
+      a && (await verifier(data.get("password"), a.salt)) === a.hash,
+      "Incorrect username or password.",
+    );
+    me = users[a.id - 1];
+    log("DEMO_LOGIN", me.id, Date.now());
+    persist();
+    return;
+  }
   if (path === "auth/demo") {
     me = users.find((u) => u.user_role === q.role);
     log("DEMO_LOGIN", me.id, Date.now());

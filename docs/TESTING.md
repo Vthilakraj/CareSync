@@ -8,7 +8,7 @@ Run tests from the repository root. Use a disposable database for integration or
 .\mvnw.cmd clean verify
 ```
 
-On macOS or Linux run `./mvnw clean verify`. Expect 13 passing JUnit tests in the server module, including six model and reporting tests and seven database and API tests. The tests use a fresh H2 database by default. Surefire reports go to `server/target/surefire-reports`.
+On macOS or Linux run `./mvnw clean verify`. Expect 14 passing JUnit tests in the server module, including six model and reporting tests and eight database and API tests. The tests use a fresh H2 database by default. Surefire reports go to `server/target/surefire-reports`.
 
 | Check | Expected result |
 | --- | --- |
@@ -45,7 +45,7 @@ node tests/browser.cjs
 
 On Linux the last two commands can be combined as `CARESYNC_URL=http://localhost:8080 CHECK_CONSOLE=1 node tests/browser.cjs`. To use your existing Chromium installation set `CHROMIUM_PATH` to the browser executable. Optional `CAPTURES` sets a directory for screenshots. This test uses a new fictional patient code on each run.
 
-The browser checks the dashboard at 320, 375, 390, 768, 1024, 1280 and 1440 pixels. It changes the chart range, filters a series, paginates patients, registers and edits a record, checks urgent input handling, scores an encounter, schedules and completes a task, submits a review, records a follow-up outcome, downloads CSV, views audit history, switches roles and logs out. With `CHECK_CONSOLE=1`, the Java console must find the same code, probability, label, completed task, decision and outcome.
+The browser checks signup, mismatched passwords, registered account login, logout and the sample doctor login. It checks the dashboard at 320, 375, 390, 768, 1024, 1280 and 1440 pixels. It changes the chart range, filters a series, paginates patients, registers and edits a record, checks urgent input handling, scores an encounter, schedules and completes a task, submits a review, records a follow-up outcome, downloads CSV, views audit history, switches roles and logs out. With `CHECK_CONSOLE=1`, the Java console must find the same code, probability, label, completed task, decision and outcome.
 
 The browser test also asks about meals, the displayed risk score, a dose change and urgent symptoms. It checks text escaping, the assistant at phone width, all eleven printable sections and the refreshed instruction after a review. With `CAPTURES` set, the test saves an A4 PDF and screenshots. The console check looks for the same updated next step.
 
@@ -59,10 +59,10 @@ npx --yes newman@6.2.1 run docs/CareSync.postman_collection.json --env-var "base
 
 ## Recorded verification
 
-- Java 21 and Maven 3.9.11 on Linux completed the clean build. All 13 tests passed on H2 and MySQL 8.4.
+- Java 21 and Maven 3.9.11 on Linux completed the clean build. All 14 tests passed on H2 and MySQL 8.4.
 - Chromium and the Java console returned **18.9%, LOW, NO** for the same synthetic case. Both reflected the completed education task, further-assessment decision and negative outcome. The end-to-end check passed on both storage options.
 - Newman ran 17 requests and 18 assertions with zero failures.
-- Two Flyway migrations completed. The bundled Flyway build warns that MySQL 8.4 is newer than its tested version range.
+- Three Flyway migrations completed. The bundled Flyway build warns that MySQL 8.4 is newer than its tested version range.
 - Windows PowerShell instructions are provided for reproduction. The verification host ran Linux.
 
 ### Local response-time sample
@@ -91,7 +91,7 @@ npm --prefix demo test
 npm --prefix demo run build
 ```
 
-The five Node tests cover prediction parity, the initial queue, a complete assessment, patient-specific guidance and local question matching. The build writes [docs/index.html](index.html). To recheck the generated page after installing Playwright as above, run the following in PowerShell.
+The six Node tests cover registration and login, prediction parity, the initial queue, a complete assessment, patient-specific guidance and local question matching. The build writes [docs/index.html](index.html). To recheck the generated page after installing Playwright as above, run the following in PowerShell.
 
 ```powershell
 Remove-Item Env:CARESYNC_URL -ErrorAction SilentlyContinue

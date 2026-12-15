@@ -124,6 +124,9 @@ All paths start with `/api`. GET `/csrf` sets a session cookie and provides the 
 | --- | --- | --- |
 | GET | `/csrf`, `/auth/me` | Session state and identity |
 | POST | `/auth/login`, `/auth/logout`, `/auth/demo?role=DOCTOR` | Login, logout or opt-in synthetic role |
+| POST | `/auth/signup` | Doctor or staff registration. Requires CSRF. Non-demo accounts await approval. |
+| GET | `/auth/requests` | First 50 pending accounts, administrator only |
+| POST | `/auth/requests/{id}/approve`, `/auth/requests/{id}/reject` | Administrator decision on a pending registration |
 | GET, POST | `/patients` | Search by `q` and zero-based `page`, or create a patient |
 | GET, PUT | `/patients/{id}` | Read history or edit demographics |
 | POST | `/encounters`, `/encounters/{id}/predictions` | Record and then score from the console |
