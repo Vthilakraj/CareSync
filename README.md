@@ -1,10 +1,16 @@
 # CareSync
 
-## [Open the live CareSync demo](https://htmlpreview.github.io/?https://github.com/Vthilakraj/CareSync/blob/e94dc8be2338280fd3b231349bd770cbf5252060/docs/index.html)
+## [Open the live CareSync demo](https://htmlpreview.github.io/?https://github.com/Vthilakraj/CareSync/blob/f870de7e0d6a09e25256f97e146a974e1c12d193/docs/index.html)
 
-**No sign-in or installation required.** The dashboard opens as **Dr. Nivas Puli**. [Open a sample patient guide](https://htmlpreview.github.io/?https://github.com/Vthilakraj/CareSync/blob/e94dc8be2338280fd3b231349bd770cbf5252060/docs/index.html#assessment/1043) and select **Ask CareSync**. Try “What can I eat?” or “What does my risk score mean?”
+**Log in as Dr. Nivas Puli** with username `nivas` and password `CareSync@123`. You can also select **Fill demo credentials** and then **Login to dashboard**.
 
-[Alternate demo link](https://rawcdn.githack.com/Vthilakraj/CareSync/e94dc8be2338280fd3b231349bd770cbf5252060/docs/index.html) · [Download the standalone HTML file](https://github.com/Vthilakraj/CareSync/blob/main/docs/index.html)
+**Sign Up** creates a fictional Doctor or Care staff profile. Use made-up details and a temporary password. The public demo simulates sign-in in your browser. New accounts work in the same tab until you close it or the UTC day changes. If tab storage is blocked, reloading clears the account. Never enter real credentials or patient data.
+
+[Login screen](docs/screenshots/login.png) · [Sign Up screen](docs/screenshots/signup.png) · [Mobile Sign Up](docs/screenshots/signup-mobile.png) · [Project guide (PDF)](docs/CareSync-Guide.pdf)
+
+[Open a sample patient guide](https://htmlpreview.github.io/?https://github.com/Vthilakraj/CareSync/blob/f870de7e0d6a09e25256f97e146a974e1c12d193/docs/index.html#assessment/1043) and select **Ask CareSync**. Try “What can I eat?” or “What does my risk score mean?”
+
+[Alternate demo link](https://rawcdn.githack.com/Vthilakraj/CareSync/f870de7e0d6a09e25256f97e146a974e1c12d193/docs/index.html) · [Download the standalone HTML file](https://github.com/Vthilakraj/CareSync/blob/main/docs/index.html)
 
 The alternate host may ask you to select **Open the page**. For offline use, open the HTML file on GitHub, select **Download raw file**, then open the downloaded file in a browser.
 
@@ -79,7 +85,7 @@ Open [localhost on port 8080](http://localhost:8080). Wait for the server to rep
 | Client | Responsive HTML, CSS and JavaScript modules, local SVG charts, search, pagination and keyboard controls |
 | Server | Spring Boot 3.5.16, Spring Security, Jakarta Validation, JDBC, Flyway, BCrypt and CSRF |
 | Console | Java HttpClient with a session cookie jar and CSRF renewal |
-| Data | MySQL 8.4, two migrations, synthetic seed generator and a temporary H2 option |
+| Data | MySQL 8.4, three migrations, synthetic seed generator and a temporary H2 option |
 | ML | Offline patient-grouped logistic regression, export, Java inference and parity fixtures |
 | Patient education | Encounter-based guidance, local question matching across 11 topics and a printable handout |
 | Workflow | Separate assessment, task status, owner, due date, review history, outcomes and audit log |
@@ -93,6 +99,8 @@ Clore, Cios, DeShazo and Strack. [Diabetes 130-US Hospitals for Years 1999–200
 
 ## Security and scope
 
-Demo mode is opt-in and automatically opens a fictional doctor session. Anyone with access to the demo can change roles. Keep the instance private and separate from password-based installations. Store secrets in environment variables. For any nonlocal installation use a trusted HTTPS endpoint, secure cookies, database TLS and restricted network access. There is no clinical validation, regulatory certification or integration with a real hospital system.
+Demo mode is opt-in. The demo credentials select a simulated doctor role and do not protect access to the public sample. Anyone with access to the demo can change roles. Keep the instance private and separate from password-based installations. Store secrets in environment variables. For any nonlocal installation use a trusted HTTPS endpoint, secure cookies, database TLS and restricted network access. There is no clinical validation, regulatory certification or integration with a real hospital system.
+
+Outside demo mode, Java server signup requires a configured administrator. After verifying the applicant and role, open **Profile → Account requests** to approve or reject the registration. The server hashes passwords with BCrypt. Approved accounts work in both the web and Java console clients. See [account setup](docs/SETUP.md#signing-in).
 
 The local interface uses [Inter](docs/Inter-LICENSE.txt) and [Lucide](docs/Lucide-LICENSE.txt) icons. Dr. Nivas Puli is the doctor display name for the simulation. All patient records are fictional.
